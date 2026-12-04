@@ -493,7 +493,7 @@
                                                                                                                                                                                                             
   // ── Utilities ─────────────────────────────────────────────────────────────────
   function sum(arr) { return arr.reduce((s, r) => s + Number(r.amount), 0); }
-  function fmt(n)   { return '$' + Math.round(n).toLocaleString('en-US'); }                                                                                                                                 
+  function fmt(n)   { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }); }                                                                                                                                 
   function pad(n)   { return String(n).padStart(2, '0'); }                                                                                                                                                  
   function todayStr() { return new Date().toISOString().split('T')[0]; }                                                                                                                                    
                                                                                                                                                                                                             
