@@ -3,6 +3,13 @@
 const TOTAL_BUDGET = 500_000;
 const OCTOBER_BUDGET = 27_000;   // Kendall, Slack 2026-10-22 ($41.5k with rollover pulled out)
 const HOLIDAY_BUDGET = 114_500;  // Jillian, Slack 2026-10-22 ("the number we're actually spending against")
+// R3 campaign buckets/allocations (Kendall Eaton, Slack 2026-12-14, confirmed with Jilli Greenspan)
+const ALWAYS_ON_BUDGET          = 510_000;
+const SPRING_TRAVEL_BUDGET      = 55_000;
+const DESSERT_BITES_BUDGET      = 110_000;
+const BACK_TO_SCHOOL_BUDGET     = 215_000;
+const TRENDSPOTTING_TALENT_BUDGET = 50_000;
+const LILY_UGC_TALENT_BUDGET    = 60_000;
 const CATS = {
   a8_paid:       'A8 Paid Influencers',
   madegood_paid: 'MadeGood Paid Influencers',
@@ -226,6 +233,28 @@ function renderSummary() {
   const holAct = hol.filter(r => r.entry_type === 'actual');
   setText('hol-count', hol.length + ' entries');
   setText('hol-amt', '· ' + fmt(sum(holAct)) + ' of ' + fmt(HOLIDAY_BUDGET) + ' actual');
+
+  // R3 campaign buckets (Kendall Eaton, Slack 2026-12-14) — same pattern as
+  // October/Holiday above: match by substring in description or creator
+  // handle, show actual spend against the allocated bucket.
+  const r3Buckets = [
+    { match: ['always-on', 'always on'], budget: ALWAYS_ON_BUDGET,          countId: 'ao-count',   amtId: 'ao-amt'   },
+    { match: ['spring travel'],           budget: SPRING_TRAVEL_BUDGET,      countId: 'st-count',   amtId: 'st-amt'   },
+    { match: ['dessert bites'],           budget: DESSERT_BITES_BUDGET,      countId: 'db-count',   amtId: 'db-amt'   },
+    { match: ['back to school'],          budget: BACK_TO_SCHOOL_BUDGET,     countId: 'b2s-count',  amtId: 'b2s-amt'  },
+    { match: ['trendspotting'],           budget: TRENDSPOTTING_TALENT_BUDGET, countId: 'tt-count', amtId: 'tt-amt'   },
+    { match: ['lily ugc'],                budget: LILY_UGC_TALENT_BUDGET,    countId: 'lily-count', amtId: 'lily-amt' },
+  ];
+  for (const b of r3Buckets) {
+    const matched = rows.filter(r => {
+      const desc = (r.description || '').toLowerCase();
+      const handle = (r.creator_handle || '').toLowerCase();
+      return b.match.some(m => desc.includes(m) || handle.includes(m));
+    });
+    const matchedAct = matched.filter(r => r.entry_type === 'actual');
+    setText(b.countId, matched.length + ' entries');
+    setText(b.amtId, '· ' + fmt(sum(matchedAct)) + ' of ' + fmt(b.budget) + ' actual');
+  }
 }
 
 // ── Table view ────────────────────────────────────────────────────────────────
